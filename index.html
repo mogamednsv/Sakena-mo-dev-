@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سكينة — Sakeenah | M.O Dev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-obsidian: #060911;
+      --surface-glass: rgba(13, 20, 36, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --accent-cyan: #22d3ee;
+      --accent-blue: #3b82f6;
+    }
+
+    html.light body {
+      background:
+        radial-gradient(circle at 85% 0%, rgba(14, 165, 233, 0.14), transparent 45%),
+        radial-gradient(circle at 15% 20%, rgba(20, 184, 166, 0.12), transparent 40%),
+        #f4f7fb;
+      color: #0f172a;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(34, 211, 238, 0.16), transparent 44%),
+        radial-gradient(circle at 15% 18%, rgba(59, 130, 246, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(20, 184, 166, 0.1), transparent 45%),
+        var(--bg-obsidian);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Amiri', Georgia, serif;
+    }
+
+    .glass-card {
+      background: rgba(13, 20, 36, 0.78);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    html.light .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: #0f172a;
+    }
+
+    html.light .text-slate-100,
+    html.light .text-white {
+      color: #0f172a;
+    }
+
+    html.light .text-slate-300,
+    html.light .text-slate-400 {
+      color: #475569;
+    }
+
+    .accent-btn {
+      background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+      color: #04101a;
+    }
+
+    .nav-pill.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(59, 130, 246, 0.22));
+      border-color: rgba(34, 211, 238, 0.5);
+      color: #67e8f9;
+    }
+
+    .view-panel {
+      animation: fadeSlideIn 0.28s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes alarmPulseRing {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55);
+      }
+      70% {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 26px rgba(34, 211, 238, 0);
+      }
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
+      }
+    }
+
+    .alarm-pulse {
+      animation: alarmPulseRing 1.15s infinite;
+    }
+
+    /* Strictly hidden by default so it can NEVER block the page on load */
+    #timerDoneOverlay {
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #timerDoneOverlay.is-open {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Video-Inspired Interactive Intro (White -> Toggle Off/On -> Ribbons -> Dark Mode) */
+    #md-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      color: #0f172a;
+      overflow: hidden;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #md-intro.is-hiding {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #md-intro.is-gone {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    .intro-center {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 0 20px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    #md-intro.phase-wave .intro-center {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.95);
+    }
+
+    .intro-word-right {
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .intro-toggle-pill {
+      position: relative;
+      width: 156px;
+      height: 68px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 4px 12px rgba(15, 23, 42, 0.08), 0 14px 28px rgba(15, 23, 42, 0.1);
+      display: flex;
+      align-items: center;
+      padding: 6px;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    #md-intro.phase-toggle .intro-toggle-pill,
+    #md-intro.phase-on .intro-toggle-pill,
+    #md-intro.phase-wave .intro-toggle-pill {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .intro-toggle-knob {
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #4f46e5;
+      transform: translateX(0);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease, color 0.4s ease;
+    }
+
+    #md-intro.phase-on .intro-toggle-pill {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-color: rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.12), 0 18px 34px rgba(15, 23, 42, 0.3);
+    }
+
+    #md-intro.phase-on .intro-toggle-knob {
+      transform: translateX(-86px);
+      background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+      color: #060911;
+    }
+
+    .intro-toggle-label {
+      position: absolute;
+      left: 22px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #475569;
+      letter-spacing: 0.03em;
+      transition: all 0.4s ease;
+    }
+
+    #md-intro.phase-on .intro-toggle-label {
+      left: auto;
+      right: 24px;
+      color: #67e8f9;
+    }
+
+    .intro-caption {
+      position: relative;
+      z-index: 3;
+      margin-top: 22px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #md-intro.phase-toggle .intro-caption,
+    #md-intro.phase-on .intro-caption {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #md-intro.phase-wave .intro-caption {
+      opacity: 0;
+    }
+
+    /* Video-Inspired Diagonal Multi-Color Ribbon Sweep */
+    .intro-ribbons {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .intro-ribbon {
+      position: absolute;
+      left: -30%;
+      width: 160%;
+      height: 55vh;
+      transform: translate(-110%, 60%) rotate(-18deg);
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .intro-ribbon-lavender {
+      top: -8vh;
+      background: #dfd8ff;
+      transition-delay: 0.00s;
+    }
+
+    .intro-ribbon-sky {
+      top: 12vh;
+      background: #9dd4f7;
+      transition-delay: 0.06s;
+    }
+
+    .intro-ribbon-teal {
+      top: 30vh;
+      background: #3aa9a6;
+      transition-delay: 0.12s;
+    }
+
+    .intro-ribbon-purple {
+      top: 50vh;
+      left: -15%;
+      width: 62%;
+      height: 44vh;
+      background: #6747e8;
+      border-radius: 9999px;
+      transition-delay: 0.18s;
+    }
+
+    .intro-ribbon-dark {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #0b1120 0%, #060911 100%);
+      transform: translateY(105%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.42s;
+    }
+
+    #md-intro.phase-wave .intro-ribbon-lavender,
+    #md-intro.phase-wave .intro-ribbon-sky,
+    #md-intro.phase-wave .intro-ribbon-teal,
+    #md-intro.phase-wave .intro-ribbon-purple {
+      transform: translate(0%, 0%) rotate(-18deg);
+    }
+
+    #md-intro.phase-wave .intro-ribbon-dark {
+      transform: translateY(0%);
+    }
+
+    .intro-brand-final {
+      position: fixed;
+      z-index: 4;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(18px) scale(0.95);
+      transition: opacity 0.45s ease 0.25s, transform 0.45s ease 0.25s;
+      pointer-events: none;
+    }
+
+    #md-intro.phase-wave .intro-brand-final {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .quran-scroll::-webkit-scrollbar,
+    .surah-list-scroll::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    .quran-scroll::-webkit-scrollbar-thumb,
+    .surah-list-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-cyan-400/30 selection:text-cyan-100">
+
+  <!-- Video-Inspired Interactive Intro Splash Overlay -->
+  <div id="md-intro" role="dialog" aria-modal="true" aria-label="M.O Dev Intro">
+    <button
+      type="button"
+      id="skipIntroBtn"
+      onclick="dismissIntro(true)"
+      class="fixed top-5 left-5 z-10 px-4 py-2 rounded-full text-xs font-bold border border-slate-300 bg-white/90 text-slate-800 hover:bg-slate-900 hover:text-white shadow-sm transition cursor-pointer"
+    >
+      تخطي الدخلة
+    </button>
+
+    <div class="intro-center">
+      <span class="intro-word-right">محمد</span>
+      <button type="button" class="intro-toggle-pill" onclick="triggerIntroSequenceOnClick()" aria-label="Toggle Dark Mode">
+        <span class="intro-toggle-knob" id="introKnob">☾</span>
+        <span class="intro-toggle-label" id="introToggleText">Off</span>
+      </button>
+      <span class="intro-word-right" id="introRightWord">الشربيني</span>
+    </div>
+
+    <p class="intro-caption" id="introCaptionText">جاهز تدخل عالم سكينة؟</p>
+
+    <div class="intro-ribbons" aria-hidden="true">
+      <div class="intro-ribbon intro-ribbon-lavender"></div>
+      <div class="intro-ribbon intro-ribbon-sky"></div>
+      <div class="intro-ribbon intro-ribbon-teal"></div>
+      <div class="intro-ribbon intro-ribbon-purple"></div>
+      <div class="intro-ribbon intro-ribbon-dark"></div>
+    </div>
+
+    <div class="intro-brand-final">
+      <svg class="w-40 h-16 mx-auto mb-3 drop-shadow-[0_14px_28px_rgba(34,211,238,0.35)]" viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="M D">
+        <path d="M 18 102 L 18 18 L 44 18 L 76 62 L 108 18 L 134 18 L 134 102 L 109 102 L 109 53 L 76 96 L 43 53 L 43 102 Z" fill="#f8fafc" />
+        <path d="M 156 18 L 204 18 C 242 18 262 36 262 60 C 262 84 242 102 204 102 L 156 102 Z M 182 40 L 182 80 L 202 80 C 224 80 236 72 236 60 C 236 48 224 40 202 40 Z" fill="#22d3ee" fill-rule="evenodd" />
+      </svg>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">سكينة — Sakeenah</h2>
+      <p class="text-xs sm:text-sm text-cyan-300 mt-1.5 font-semibold">© 2026 M.O Dev — جميع الحقوق محفوظة</p>
+    </div>
+  </div>
+
+  <!-- Floating Glassmorphic Navbar -->
+  <header class="sticky top-0 z-30 px-3 sm:px-6 pt-3 sm:pt-4">
+    <nav class="glass-card max-w-6xl mx-auto rounded-2xl sm:rounded-full px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-2xl shadow-black/30">
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-3 text-right group">
+        <span class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-cyan-400/35 shadow-inner" aria-label="M D Badge">
+          <svg class="w-10 h-4 overflow-visible" viewBox="0 0 140 56" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="M D">
+            <path d="M 8 46 L 8 10 L 22 10 L 38 32 L 54 10 L 68 10 L 68 46 L 56 46 L 56 23 L 38 44 L 20 23 L 20 46 Z" fill="#f8fafc" />
+            <path d="M 78 10 L 102 10 C 122 10 132 18 132 28 C 132 38 122 46 102 46 L 78 46 Z M 91 20 L 91 36 L 101 36 C 112 36 119 33 119 28 C 119 23 112 20 101 20 Z" fill="#22d3ee" fill-rule="evenodd" />
+          </svg>
+        </span>
+        <div>
+          <span class="block text-sm sm:text-base font-extrabold text-white tracking-tight group-hover:text-cyan-300 transition">سكينة • Sakeenah</span>
+          <span class="block text-[11px] text-slate-400">M.O Dev Editorial Suite</span>
+        </div>
+      </button>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-pill active px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-transparent hover:bg-white/10 transition">الرئيسية</button>
+        <button type="button" data-nav="quran" onclick="navigateTo('quran')" class="nav-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-transparent hover:bg-white/10 transition">القرآن</button>
+        <button type="button" data-nav="focus" onclick="navigateTo('focus')" class="nav-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-transparent hover:bg-white/10 transition">التركيز</button>
+        <button type="button" data-nav="tasks" onclick="navigateTo('tasks')" class="nav-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-transparent hover:bg-white/10 transition">المهام</button>
+        <button type="button" data-nav="mood" onclick="navigateTo('mood')" class="nav-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-transparent hover:bg-white/10 transition">Spotify</button>
+        <button type="button" onclick="replayIntro()" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-cyan-400/35 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20 transition">إعادة الدخلة 3D</button>
+        <button type="button" id="themeBtn" onclick="toggleTheme()" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700/80 bg-slate-900/70 text-slate-200 hover:bg-slate-800 transition">الوضع الداكن</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Non-blocking Toast Banner -->
+  <div id="toastBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 max-w-md w-[92%]">
+    <div class="glass-card rounded-2xl px-4 py-3 border border-cyan-400/40 shadow-2xl flex items-center justify-between gap-3">
+      <span id="toastText" class="text-xs sm:text-sm text-cyan-100 font-medium"></span>
+      <button type="button" onclick="hideToast()" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- Full-Screen Timer Completion Alarm Overlay (strictly hidden by default) -->
+  <div id="timerDoneOverlay" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xl items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="timerDoneTitle">
+    <div class="glass-card max-w-md w-full rounded-3xl p-7 sm:p-9 text-center border border-cyan-400/45 shadow-2xl shadow-cyan-500/20 space-y-5">
+      <div class="alarm-pulse w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 text-slate-950 flex items-center justify-center shadow-xl">
+        <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+      </div>
+
+      <div class="space-y-2">
+        <span class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/35">شاشة انتهاء الوقت</span>
+        <h3 id="timerDoneTitle" class="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
+          انت خلصت الوقت اللي انت كنت طالبه!
+        </h3>
+        <p id="timerDoneDurationText" class="text-sm text-slate-300">أتممت جلسة تركيز مدتها 25 دقيقة بنجاح.</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button type="button" onclick="stopAlarmAndClose()" class="accent-btn flex-1 py-3.5 px-5 rounded-2xl text-sm font-extrabold shadow-lg shadow-cyan-500/25 hover:opacity-95 transition">
+          إيقاف المنبه
+        </button>
+        <button type="button" onclick="startNewSessionFromOverlay()" class="flex-1 py-3.5 px-5 rounded-2xl text-sm font-bold border border-slate-600 bg-slate-900/90 text-white hover:bg-slate-800 transition">
+          جلسة جديدة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view-panel space-y-6">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 shadow-2xl">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <span class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+              مساحة هادئة للقرآن والتركيز
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
+              سكينة <span class="font-serif-editorial italic font-normal text-cyan-300">حيث يهدأ الذهن</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              منصة متكاملة لقراءة واستماع القرآن الكريم كاملاً (114 سورة) بأصوات أربعة قراء متميزين، مع مؤقت تركيز عميق بمنبه صوتي عالٍ، قائمة مهام يومية محفوظة، ومشغل Spotify للسكينة.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <button type="button" onclick="navigateTo('quran')" class="accent-btn font-bold text-sm px-5 py-3 rounded-2xl shadow-lg shadow-cyan-500/20 hover:opacity-95 transition">
+              افتح المصحف والصوت
+            </button>
+            <button type="button" onclick="navigateTo('focus')" class="px-5 py-3 rounded-2xl text-sm font-semibold border border-slate-700/80 bg-slate-900/70 text-slate-100 hover:bg-slate-800 transition">
+              بدء جلسة تركيز
+            </button>
+          </div>
+        </div>
+
+        <!-- Bento Stats Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8">
+          <div class="rounded-2xl border border-slate-700/60 bg-slate-950/50 p-4">
+            <p class="text-xs text-slate-400">السور المتاحة</p>
+            <p id="statSurahs" class="text-2xl font-extrabold text-cyan-300 mt-1">114</p>
+          </div>
+          <div class="rounded-2xl border border-slate-700/60 bg-slate-950/50 p-4">
+            <p class="text-xs text-slate-400">القراء المعتمدون</p>
+            <p class="text-2xl font-extrabold text-white mt-1">4</p>
+          </div>
+          <div class="rounded-2xl border border-slate-700/60 bg-slate-950/50 p-4">
+            <p class="text-xs text-slate-400">دقائق التركيز</p>
+            <p id="statFocusMinutes" class="text-2xl font-extrabold text-emerald-300 mt-1">0</p>
+          </div>
+          <div class="rounded-2xl border border-slate-700/60 bg-slate-950/50 p-4">
+            <p class="text-xs text-slate-400">المهام المنجزة</p>
+            <p id="statTasks" class="text-2xl font-extrabold text-sky-300 mt-1">0/0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Numbered Feature Rows -->
+      <div class="glass-card rounded-3xl divide-y divide-slate-800/80 overflow-hidden">
+        <button type="button" onclick="navigateTo('quran')" class="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-right hover:bg-white/[0.03] transition">
+          <div class="flex items-center gap-4">
+            <span class="text-xs font-mono text-cyan-300 px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/25">01</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">المصحف والاستماع المباشر (MP3)</h2>
+              <p class="text-xs sm:text-sm text-slate-400">ياسر الدوسري، محمد صديق المنشاوي، عبد الباسط عبد الصمد، وماهر المعيقلي</p>
+            </div>
+          </div>
+          <span class="text-cyan-300 text-sm font-bold">دخول ←</span>
+        </button>
+
+        <button type="button" onclick="navigateTo('focus')" class="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-right hover:bg-white/[0.03] transition">
+          <div class="flex items-center gap-4">
+            <span class="text-xs font-mono text-cyan-300 px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/25">02</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">مؤقت التركيز الدائري</h2>
+              <p class="text-xs sm:text-sm text-slate-400">25 / 45 / 60 دقيقة أو مدة مخصصة مع منبه Web Audio عالٍ وشاشة إتمام</p>
+            </div>
+          </div>
+          <span class="text-cyan-300 text-sm font-bold">دخول ←</span>
+        </button>
+
+        <button type="button" onclick="navigateTo('tasks')" class="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-right hover:bg-white/[0.03] transition">
+          <div class="flex items-center gap-4">
+            <span class="text-xs font-mono text-cyan-300 px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/25">03</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">قائمة المهام اليومية</h2>
+              <p class="text-xs sm:text-sm text-slate-400">حفظ تلقائي في المتصفح مع تصنيف الأولويات والفلترة</p>
+            </div>
+          </div>
+          <span class="text-cyan-300 text-sm font-bold">دخول ←</span>
+        </button>
+
+        <button type="button" onclick="navigateTo('mood')" class="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-right hover:bg-white/[0.03] transition">
+          <div class="flex items-center gap-4">
+            <span class="text-xs font-mono text-cyan-300 px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/25">04</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">السكينة الصوتية وSpotify</h2>
+              <p class="text-xs sm:text-sm text-slate-400">تضمين قوائم تشغيل هادئة للهدوء والتركيز</p>
+            </div>
+          </div>
+          <span class="text-cyan-300 text-sm font-bold">دخول ←</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- QURAN VIEW -->
+    <section id="view-quran" class="view-panel hidden space-y-5">
+      <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">القرآن الكريم — قراءة واستماع</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">جميع السور (114) مع بث صوتي مباشر HTML5 MP3 لأربعة قراء مميزين</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="changeQuranFont(-2)" class="px-3 py-2 rounded-xl border border-slate-700/80 bg-slate-900/70 text-xs font-bold hover:bg-slate-800">A-</button>
+            <span id="quranFontLabel" class="text-xs font-mono text-cyan-300 px-2">28px</span>
+            <button type="button" onclick="changeQuranFont(2)" class="px-3 py-2 rounded-xl border border-slate-700/80 bg-slate-900/70 text-xs font-bold hover:bg-slate-800">A+</button>
+          </div>
+        </div>
+
+        <!-- 4 Reciters Grid -->
+        <div id="recitersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <!-- Search & Filter -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="surahSearchInput"
+            type="text"
+            placeholder="ابحث باسم السورة أو رقمها (مثال: البقرة، يس، 18)..."
+            class="flex-1 rounded-2xl border border-slate-700/80 bg-slate-950/70 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+          />
+          <div class="flex gap-2">
+            <button type="button" data-revelation="all" onclick="setRevelationFilter('all')" class="rev-btn px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold border border-cyan-400/50 bg-cyan-500/20 text-cyan-200">الكل</button>
+            <button type="button" data-revelation="Meccan" onclick="setRevelationFilter('Meccan')" class="rev-btn px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold border border-slate-700/80 bg-slate-900/70 text-slate-300">مكية</button>
+            <button type="button" data-revelation="Medinan" onclick="setRevelationFilter('Medinan')" class="rev-btn px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold border border-slate-700/80 bg-slate-900/70 text-slate-300">مدنية</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Surahs List -->
+          <aside class="lg:col-span-4 rounded-2xl border border-slate-700/60 bg-slate-950/50 p-3">
+            <div class="flex items-center justify-between px-2 pb-2.5 border-b border-slate-800">
+              <span class="text-xs font-bold text-slate-300">قائمة السور</span>
+              <span id="surahCountBadge" class="text-[11px] text-cyan-300">114 سورة</span>
+            </div>
+            <div id="surahsList" class="mt-2.5 space-y-1.5 max-h-[520px] overflow-y-auto surah-list-scroll pr-1"></div>
+          </aside>
+
+          <!-- Reader + HTML5 MP3 Player -->
+          <div class="lg:col-span-8 rounded-2xl border border-slate-700/60 bg-slate-950/50 p-4 sm:p-6 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+              <div>
+                <h3 id="activeSurahTitle" class="text-xl sm:text-2xl font-extrabold text-white">سورة الفاتحة</h3>
+                <p id="activeSurahMeta" class="text-xs text-slate-400 mt-0.5">القارئ: محمد صديق المنشاوي</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="stepSurah(-1)" class="px-3 py-2 rounded-xl border border-slate-700/80 bg-slate-900/80 text-xs font-semibold hover:bg-slate-800">السابقة</button>
+                <button type="button" onclick="stepSurah(1)" class="px-3 py-2 rounded-xl border border-slate-700/80 bg-slate-900/80 text-xs font-semibold hover:bg-slate-800">التالية</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-cyan-500/30 bg-slate-900/80 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <button type="button" id="quranPlayBtn" onclick="toggleQuranPlayback()" class="accent-btn px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-cyan-500/20 hover:opacity-95 transition">
+                    تشغيل التلاوة
+                  </button>
+                  <button type="button" onclick="stopQuranPlayback()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-950/70 text-slate-200 hover:bg-slate-800 transition">
+                    إيقاف
+                  </button>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-300">
+                  <label for="quranSpeedSelect" class="text-slate-400">السرعة:</label>
+                  <select id="quranSpeedSelect" onchange="updateAudioSpeed()" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-cyan-200">
+                    <option value="0.85">0.85x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.15">1.15x</option>
+                    <option value="1.25">1.25x</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <input id="quranSeekInput" type="range" min="0" max="100" value="0" step="0.1" oninput="seekQuranAudio(this.value)" class="w-full accent-cyan-400 cursor-pointer" />
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span id="quranCurrentTime">00:00</span>
+                  <span id="quranAudioStatus" class="text-cyan-300 font-sans">جاهز للبث المباشر (MP3)</span>
+                  <span id="quranDurationTime">00:00</span>
+                </div>
+              </div>
+
+              <audio id="quranAudioElement" preload="none" class="hidden"></audio>
+            </div>
+
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-5 sm:p-7 max-h-[420px] overflow-y-auto quran-scroll">
+              <p id="quranBismillah" class="font-serif-editorial text-center text-2xl text-cyan-300 mb-5">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+              <div id="quranVersesContainer" class="font-serif-editorial text-right leading-[2.3] text-slate-100" style="font-size: 28px;">
+                جاري تحميل نص السورة...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOCUS TIMER VIEW -->
+    <section id="view-focus" class="view-panel hidden">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 max-w-2xl mx-auto text-center space-y-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">مؤقت التركيز العميق</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">اختر مدة جاهزة أو أدخل مدة مخصصة مع منبه صوتي عالٍ</p>
+        </div>
+
+        <div class="relative w-56 h-56 mx-auto flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="8" />
+            <circle id="timerRing" cx="60" cy="60" r="52" fill="none" stroke="#22d3ee" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="timerDisplay" class="text-4xl font-extrabold font-mono text-white">25:00</span>
+            <span id="timerStateLabel" class="text-xs text-cyan-300 mt-1">جاهز للبدء</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-2">
+          <button type="button" onclick="setTimerPreset(25)" class="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900/80 text-xs font-bold hover:bg-slate-800">25 دقيقة</button>
+          <button type="button" onclick="setTimerPreset(45)" class="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900/80 text-xs font-bold hover:bg-slate-800">45 دقيقة</button>
+          <button type="button" onclick="setTimerPreset(60)" class="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900/80 text-xs font-bold hover:bg-slate-800">60 دقيقة</button>
+        </div>
+
+        <div class="flex justify-center gap-2">
+          <input id="customMinutesInput" type="number" min="1" max="240" placeholder="دقائق مخصصة" class="w-40 rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-center text-white" />
+          <button type="button" onclick="applyCustomMinutes()" class="px-4 py-2 rounded-xl border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 text-xs font-bold hover:bg-cyan-500/25">تطبيق</button>
+        </div>
+
+        <div class="flex justify-center gap-3">
+          <button type="button" id="timerToggleBtn" onclick="toggleTimer()" class="accent-btn px-7 py-3 rounded-2xl text-sm font-extrabold shadow-lg shadow-cyan-500/20">بدء</button>
+          <button type="button" onclick="resetTimer()" class="px-5 py-3 rounded-2xl border border-slate-700 bg-slate-900/80 text-sm font-semibold hover:bg-slate-800">إعادة ضبط</button>
+        </div>
+
+        <!-- Alarm Controls -->
+        <div class="pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-right">
+          <div class="flex items-center gap-3 w-full sm:w-auto flex-1">
+            <button type="button" id="alarmMuteBtn" onclick="toggleAlarmMute()" class="px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-900/80 text-xs font-bold text-cyan-300 hover:bg-slate-800 shrink-0">
+              المنبه: مفعل
+            </button>
+            <div class="flex items-center gap-2 flex-1">
+              <label for="alarmVolumeInput" class="text-xs text-slate-400 shrink-0">الصوت</label>
+              <input id="alarmVolumeInput" type="range" min="0" max="100" value="90" oninput="updateAlarmVolume(this.value)" class="w-full accent-cyan-400 cursor-pointer" />
+              <span id="alarmVolumeLabel" class="text-xs font-mono text-cyan-300 w-9 text-left">90%</span>
+            </div>
+          </div>
+          <button type="button" id="testAlarmBtn" onclick="toggleTestAlarm()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-cyan-400/45 bg-cyan-500/15 text-cyan-200 text-xs font-bold hover:bg-cyan-500/25 transition shrink-0">
+            تجربة صوت المنبه
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS VIEW -->
+    <section id="view-tasks" class="view-panel hidden">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto space-y-5">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">قائمة المهام اليومية</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">تُحفظ مهامك تلقائياً على جهازك باستخدام localStorage</p>
+        </div>
+
+        <form id="taskForm" class="flex flex-col sm:flex-row gap-2.5">
+          <input id="taskInput" type="text" placeholder="أضف مهمة جديدة..." required class="flex-1 rounded-2xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          <select id="taskPriority" class="rounded-2xl border border-slate-700 bg-slate-950/80 px-3 py-3 text-sm text-cyan-200">
+            <option value="عالية">عالية</option>
+            <option value="متوسطة" selected>متوسطة</option>
+            <option value="هادئة">هادئة</option>
+          </select>
+          <button type="submit" class="accent-btn px-6 py-3 rounded-2xl text-sm font-bold shrink-0">إضافة</button>
+        </form>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="setTaskFilter('all')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-slate-700 bg-slate-900/70 hover:bg-slate-800">الكل</button>
+          <button type="button" onclick="setTaskFilter('active')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-slate-700 bg-slate-900/70 hover:bg-slate-800">قيد التنفيذ</button>
+          <button type="button" onclick="setTaskFilter('done')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-slate-700 bg-slate-900/70 hover:bg-slate-800">منجزة</button>
+        </div>
+
+        <ul id="tasksList" class="space-y-2.5"></ul>
+      </div>
+    </section>
+
+    <!-- SPOTIFY MOOD VIEW -->
+    <section id="view-mood" class="view-panel hidden">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto space-y-5">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">السكينة الصوتية — Spotify</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">اختر قائمة تشغيل هادئة جاهزة أو الصق رابط Spotify الخاص بك</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="loadSpotifyPreset('37i9dQZF1DWZeKCadgRdKQ')" class="px-4 py-2 rounded-xl border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 text-xs font-bold hover:bg-cyan-500/25">Deep Focus</button>
+          <button type="button" onclick="loadSpotifyPreset('37i9dQZF1DX8NTLI2TtZa6')" class="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900/80 text-slate-200 text-xs font-bold hover:bg-slate-800">Intense Studying</button>
+          <button type="button" onclick="loadSpotifyPreset('37i9dQZF1DX4sWSpwq3LiO')" class="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900/80 text-slate-200 text-xs font-bold hover:bg-slate-800">Peaceful Piano</button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="spotifyUrlInput" type="url" dir="ltr" placeholder="https://open.spotify.com/playlist/..." class="flex-1 text-left rounded-2xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-cyan-200 focus:outline-none focus:border-cyan-400" />
+          <button type="button" onclick="applyCustomSpotify()" class="accent-btn px-5 py-3 rounded-2xl text-sm font-bold shrink-0">تحديث المشغل</button>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
+          <iframe
+            id="spotifyFrame"
+            title="Spotify Player"
+            style="border-radius:16px"
+            src="https://open.spotify.com/embed/playlist/37i9dQZF1DWZeKCadgRdKQ?utm_source=generator&theme=0"
+            width="100%"
+            height="352"
+            frameborder="0"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Giant Watermark Footer -->
+  <footer class="mt-12 border-t border-slate-800/80 py-8 px-4 text-center overflow-hidden space-y-3">
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <p class="text-xs text-slate-400">© 2026 M.O Dev — جميع الحقوق محفوظة • سكينة (Sakeenah)</p>
+      <button type="button" onclick="replayIntro()" class="px-3 py-1 rounded-full text-[11px] font-semibold border border-cyan-400/35 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20 transition">إعادة الدخلة 3D</button>
+    </div>
+    <p class="font-serif-editorial italic text-5xl sm:text-7xl font-bold text-white/[0.04] select-none mt-2 tracking-wider">Sakeenah</p>
+  </footer>
+
+  <script>
+    // ==================== STORAGE KEYS ====================
+    const STORAGE_THEME = 'sakeenah_theme_v1';
+    const STORAGE_TASKS = 'sakeenah_tasks_v1';
+    const STORAGE_FOCUS_MINS = 'sakeenah_focus_mins_v1';
+
+    // ==================== 4 DISTINCT RECITERS ====================
+    const RECITERS = [
+      { id: 'minshawi', name: 'محمد صديق المنشاوي', tag: 'أساسي • مجود ومرتل', badge: 'الأساسي', baseUrl: 'https://server10.mp3quran.net/minsh/' },
+      { id: 'dosari', name: 'ياسر الدوسري', tag: 'تلاوة خاشعة', badge: 'حرمي', baseUrl: 'https://server11.mp3quran.net/yasser/' },
+      { id: 'abdulbasit', name: 'عبد الباسط عبد الصمد', tag: 'مرتل • حفص عن عاصم', badge: 'مرتل', baseUrl: 'https://server7.mp3quran.net/basit/' },
+      { id: 'muaiqly', name: 'ماهر المعيقلي', tag: 'تلاوة هادئة', badge: 'مرتل', baseUrl: 'https://server12.mp3quran.net/maher/' }
+    ];
+
+    // ==================== APP STATE ====================
+    let surahsCatalog = [];
+    let currentSurahNumber = 1;
+    let currentReciterId = 'minshawi';
+    let revelationFilter = 'all';
+    let quranFontSize = 28;
+    let toastTimer = null;
+
+    const CIRCLE_LEN = 2 * Math.PI * 52;
+    let timerTotalSeconds = 25 * 60;
+    let timerRemainingSeconds = 25 * 60;
+    let timerInterval = null;
+    let accumulatedFocusMinutes = 0;
+    try {
+      accumulatedFocusMinutes = Number(localStorage.getItem(STORAGE_FOCUS_MINS) || 0) || 0;
+    } catch (e) {}
+
+    let alarmAudioCtx = null;
+    let alarmRepeatInterval = null;
+    let alarmMuted = false;
+    let alarmVolume = 0.9;
+    let isTestingAlarm = false;
+
+    let tasks = [];
+    let taskFilter = 'all';
+
+    // ==================== HELPERS ====================
+    function formatClock(totalSecs) {
+      const safe = Math.max(0, Math.floor(Number(totalSecs) || 0));
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function showToast(message) {
+      const bar = document.getElementById('toastBar');
+      const text = document.getElementById('toastText');
+      if (!bar || !text) return;
+      text.textContent = message;
+      bar.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      const bar = document.getElementById('toastBar');
+      if (bar) bar.classList.add('hidden');
+    }
+
+    // ==================== NAVIGATION & THEME ====================
+    function navigateTo(viewName) {
+      document.querySelectorAll('.view-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `view-${viewName}`);
+      });
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.nav === viewName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      if (theme === 'light') {
+        root.classList.remove('dark');
+        root.classList.add('light');
+        if (btn) btn.textContent = 'الوضع النهاري';
+      } else {
+        root.classList.remove('light');
+        root.classList.add('dark');
+        if (btn) btn.textContent = 'الوضع الداكن';
+      }
+      try {
+        localStorage.setItem(STORAGE_THEME, theme);
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const isLight = document.documentElement.classList.contains('light');
+      applyTheme(isLight ? 'dark' : 'light');
+    }
+
+    // ==================== QURAN MODULE ====================
+    function formatSurahFile(num) {
+      return String(num).padStart(3, '0') + '.mp3';
+    }
+
+    function getReciterById(id) {
+      return RECITERS.find((r) => r.id === id) || RECITERS[0];
+    }
+
+    function renderReciters() {
+      const grid = document.getElementById('recitersGrid');
+      if (!grid) return;
+      grid.innerHTML = RECITERS.map((reciter) => {
+        const active = reciter.id === currentReciterId;
+        return `
+          <button type="button" onclick="selectReciter('${reciter.id}')" class="rounded-2xl p-3.5 text-right border transition cursor-pointer ${active ? 'border-cyan-400 bg-cyan-500/15 shadow-lg shadow-cyan-500/10' : 'border-slate-700/70 bg-slate-950/50 hover:bg-slate-900/70'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-white">${reciter.name}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full shrink-0 ${active ? 'bg-cyan-400 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'}">${reciter.badge}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">${reciter.tag}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectReciter(reciterId) {
+      currentReciterId = reciterId;
+      renderReciters();
+      const reciter = getReciterById(reciterId);
+      const audio = document.getElementById('quranAudioElement');
+      const wasPlaying = audio && !audio.paused;
+      loadSurahAudio(currentSurahNumber, wasPlaying);
+      updateSurahMetaLabel();
+      showToast(`تم اختيار القارئ: ${reciter.name}`);
+    }
+
+    function changeQuranFont(delta) {
+      quranFontSize = Math.min(44, Math.max(18, quranFontSize + delta));
+      const versesEl = document.getElementById('quranVersesContainer');
+      const labelEl = document.getElementById('quranFontLabel');
+      if (versesEl) versesEl.style.fontSize = `${quranFontSize}px`;
+      if (labelEl) labelEl.textContent = `${quranFontSize}px`;
+    }
+
+    function stepSurah(delta) {
+      const next = currentSurahNumber + delta;
+      if (next >= 1 && next <= 114) {
+        selectSurah(next, false);
+      }
+    }
+
+    function setRevelationFilter(filter) {
+      revelationFilter = filter;
+      document.querySelectorAll('.rev-btn').forEach((btn) => {
+        const active = btn.dataset.revelation === filter;
+        btn.className = active
+          ? 'rev-btn px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold border border-cyan-400/50 bg-cyan-500/20 text-cyan-200'
+          : 'rev-btn px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold border border-slate-700/80 bg-slate-900/70 text-slate-300';
+      });
+      renderSurahsList();
+    }
+
+    function renderSurahsList() {
+      const listEl = document.getElementById('surahsList');
+      const badgeEl = document.getElementById('surahCountBadge');
+      const query = (document.getElementById('surahSearchInput')?.value || '').trim().toLowerCase();
+      if (!listEl) return;
+
+      const filtered = surahsCatalog.filter((s) => {
+        const matchesRev = revelationFilter === 'all' || s.revelationType === revelationFilter;
+        const matchesQuery =
+          !query ||
+          s.name.toLowerCase().includes(query) ||
+          s.englishName.toLowerCase().includes(query) ||
+          String(s.number) === query;
+        return matchesRev && matchesQuery;
+      });
+
+      if (badgeEl) badgeEl.textContent = `${filtered.length} سورة`;
+      listEl.innerHTML = filtered.map((s) => {
+        const active = s.number === currentSurahNumber;
+        return `
+          <button type="button" onclick="selectSurah(${s.number}, true)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-right border transition ${active ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-100' : 'border-transparent hover:bg-slate-900/80 text-slate-200'}">
+            <span class="text-xs sm:text-sm font-bold">${s.number}. ${s.name}</span>
+            <span class="text-[11px] text-slate-400">${s.numberOfAyahs} آية</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function fetchAllSurahs() {
+      try {
+        const res = await fetch('https://api.alquran.cloud/v1/surah');
+        const data = await res.json();
+        if (data && Array.isArray(data.data)) {
+          surahsCatalog = data.data;
+          const statEl = document.getElementById('statSurahs');
+          if (statEl) statEl.textContent = String(surahsCatalog.length);
+          renderSurahsList();
+          await selectSurah(1, false);
+        }
+      } catch (e) {
+        showToast('تعذر جلب قائمة السور من api.alquran.cloud.');
+      }
+    }
+
+    async function selectSurah(surahNumber, autoplay = false) {
+      currentSurahNumber = Math.min(114, Math.max(1, Number(surahNumber) || 1));
+      renderSurahsList();
+      updateSurahMetaLabel();
+      loadSurahAudio(currentSurahNumber, autoplay);
+
+      const versesEl = document.getElementById('quranVersesContainer');
+      const bismillahEl = document.getElementById('quranBismillah');
+      if (versesEl) versesEl.textContent = 'جاري تحميل نص السورة...';
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${currentSurahNumber}/quran-uthmani`);
+        const data = await res.json();
+        const surah = data?.data;
+        if (!surah || !Array.isArray(surah.ayahs)) throw new Error('Invalid surah response');
+
+        const titleEl = document.getElementById('activeSurahTitle');
+        if (titleEl) titleEl.textContent = surah.name;
+        if (bismillahEl) {
+          bismillahEl.classList.toggle('hidden', currentSurahNumber === 1 || currentSurahNumber === 9);
+        }
+
+        const bismillahPrefix = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ';
+        const formattedAyahs = surah.ayahs.map((ayah) => {
+          let text = ayah.text || '';
+          if (ayah.numberInSurah === 1 && currentSurahNumber !== 1 && text.startsWith(bismillahPrefix)) {
+            text = text.slice(bismillahPrefix.length);
+          }
+          return `<span class="inline">${text} <span class="text-cyan-400 text-[0.7em] mx-1">﴿${ayah.numberInSurah}﴾</span></span>`;
+        });
+
+        if (versesEl) versesEl.innerHTML = formattedAyahs.join(' ');
+      } catch (e) {
+        if (versesEl) versesEl.textContent = 'تعذر تحميل نص السورة حالياً. يمكنك الاستماع للبث الصوتي المباشر بالأعلى.';
+      }
+    }
+
+    function updateSurahMetaLabel() {
+      const metaEl = document.getElementById('activeSurahMeta');
+      const reciter = getReciterById(currentReciterId);
+      const surah = surahsCatalog.find((s) => s.number === currentSurahNumber);
+      const revLabel = surah ? (surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية') : '';
+      if (metaEl) {
+        metaEl.textContent = surah
+          ? `القارئ: ${reciter.name} • ${revLabel} • ${surah.numberOfAyahs} آية`
+          : `القارئ: ${reciter.name}`;
+      }
+    }
+
+    function loadSurahAudio(surahNumber, autoplay = false) {
+      const audio = document.getElementById('quranAudioElement');
+      const statusEl = document.getElementById('quranAudioStatus');
+      const playBtn = document.getElementById('quranPlayBtn');
+      const reciter = getReciterById(currentReciterId);
+      if (!audio) return;
+
+      const mp3Url = reciter.baseUrl + formatSurahFile(surahNumber);
+      audio.src = mp3Url;
+      audio.load();
+      if (statusEl) statusEl.textContent = `جاهز — ${reciter.name}`;
+      if (playBtn) playBtn.textContent = 'تشغيل التلاوة';
+
+      if (autoplay) {
+        audio.play().then(() => {
+          if (playBtn) playBtn.textContent = 'إيقاف مؤقت';
+          if (statusEl) statusEl.textContent = `جاري التشغيل — ${reciter.name}`;
+        }).catch(() => {
+          if (statusEl) statusEl.textContent = 'اضغط تشغيل التلاوة لبدء الصوت';
+        });
+      }
+    }
+
+    function toggleQuranPlayback() {
+      const audio = document.getElementById('quranAudioElement');
+      const playBtn = document.getElementById('quranPlayBtn');
+      const statusEl = document.getElementById('quranAudioStatus');
+      if (!audio) return;
+
+      if (!audio.src) {
+        loadSurahAudio(currentSurahNumber, true);
+        return;
+      }
+
+      if (audio.paused) {
+        audio.play().then(() => {
+          if (playBtn) playBtn.textContent = 'إيقاف مؤقت';
+          if (statusEl) statusEl.textContent = `جاري التشغيل — ${getReciterById(currentReciterId).name}`;
+        }).catch(() => {
+          showToast('تعذر تشغيل الملف الصوتي. تحقق من الاتصال بالإنترنت.');
+        });
+      } else {
+        audio.pause();
+        if (playBtn) playBtn.textContent = 'تشغيل التلاوة';
+        if (statusEl) statusEl.textContent = 'متوقف مؤقتاً';
+      }
+    }
+
+    function stopQuranPlayback() {
+      const audio = document.getElementById('quranAudioElement');
+      const playBtn = document.getElementById('quranPlayBtn');
+      const statusEl = document.getElementById('quranAudioStatus');
+      if (!audio) return;
+      audio.pause();
+      audio.currentTime = 0;
+      if (playBtn) playBtn.textContent = 'تشغيل التلاوة';
+      if (statusEl) statusEl.textContent = 'تم الإيقاف';
+    }
+
+    function updateAudioSpeed() {
+      const audio = document.getElementById('quranAudioElement');
+      const speed = Number(document.getElementById('quranSpeedSelect')?.value || 1);
+      if (audio) audio.playbackRate = speed;
+    }
+
+    function seekQuranAudio(percent) {
+      const audio = document.getElementById('quranAudioElement');
+      if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      audio.currentTime = (Number(percent) / 100) * audio.duration;
+    }
+
+    function wireQuranAudioEvents() {
+      const audio = document.getElementById('quranAudioElement');
+      const seek = document.getElementById('quranSeekInput');
+      const curEl = document.getElementById('quranCurrentTime');
+      const durEl = document.getElementById('quranDurationTime');
+      const playBtn = document.getElementById('quranPlayBtn');
+      const statusEl = document.getElementById('quranAudioStatus');
+      if (!audio) return;
+
+      audio.addEventListener('timeupdate', () => {
+        if (curEl) curEl.textContent = formatClock(audio.currentTime);
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          if (durEl) durEl.textContent = formatClock(audio.duration);
+          if (seek) seek.value = String((audio.currentTime / audio.duration) * 100);
+        }
+      });
+
+      audio.addEventListener('loadedmetadata', () => {
+        if (durEl && Number.isFinite(audio.duration)) {
+          durEl.textContent = formatClock(audio.duration);
+        }
+      });
+
+      audio.addEventListener('ended', () => {
+        if (playBtn) playBtn.textContent = 'تشغيل التلاوة';
+        if (statusEl) statusEl.textContent = 'انتهت التلاوة';
+      });
+
+      audio.addEventListener('error', () => {
+        if (playBtn) playBtn.textContent = 'تشغيل التلاوة';
+        if (statusEl) statusEl.textContent = 'تعذر تحميل الصوت';
+      });
+    }
+
+    // ==================== FOCUS TIMER & LOUD ALARM ====================
+    function ensureAlarmAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!alarmAudioCtx) {
+        alarmAudioCtx = new AudioCtx();
+      }
+      if (alarmAudioCtx.state === 'suspended') {
+        alarmAudioCtx.resume().catch(() => {});
+      }
+      return alarmAudioCtx;
+    }
+
+    function triggerAlarmBurst() {
+      if (alarmMuted || alarmVolume <= 0) return;
+      try {
+        const ctx = ensureAlarmAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const peakGain = Math.min(0.95, Math.max(0.05, alarmVolume * 0.7));
+
+        [0, 0.28, 0.56].forEach((offset, idx) => {
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc1.type = 'sawtooth';
+          osc2.type = 'square';
+          const baseFreq = idx === 2 ? 1046.5 : 880;
+          osc1.frequency.setValueAtTime(baseFreq, now + offset);
+          osc2.frequency.setValueAtTime(baseFreq * 1.25, now + offset);
+
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(peakGain, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.21);
+
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc1.start(now + offset);
+          osc2.start(now + offset);
+          osc1.stop(now + offset + 0.22);
+          osc2.stop(now + offset + 0.22);
+        });
+      } catch (e) {}
+    }
+
+    function startRepeatingAlarm() {
+      stopRepeatingAlarm();
+      if (alarmMuted) return;
+      triggerAlarmBurst();
+      alarmRepeatInterval = setInterval(triggerAlarmBurst, 1150);
+    }
+
+    function stopRepeatingAlarm() {
+      if (alarmRepeatInterval) {
+        clearInterval(alarmRepeatInterval);
+        alarmRepeatInterval = null;
+      }
+      isTestingAlarm = false;
+      const testBtn = document.getElementById('testAlarmBtn');
+      if (testBtn) testBtn.textContent = 'تجربة صوت المنبه';
+    }
+
+    function updateAlarmVolume(val) {
+      const numeric = Math.min(100, Math.max(0, Number(val) || 0));
+      alarmVolume = numeric / 100;
+      const label = document.getElementById('alarmVolumeLabel');
+      if (label) label.textContent = `${numeric}%`;
+      if (numeric === 0 && !alarmMuted) {
+        alarmMuted = true;
+        updateAlarmMuteBtn();
+      } else if (numeric > 0 && alarmMuted) {
+        alarmMuted = false;
+        updateAlarmMuteBtn();
+      }
+    }
+
+    function updateAlarmMuteBtn() {
+      const btn = document.getElementById('alarmMuteBtn');
+      if (!btn) return;
+      btn.textContent = alarmMuted ? 'المنبه: مكتوم' : 'المنبه: مفعل';
+      btn.className = alarmMuted
+        ? 'px-3.5 py-2 rounded-xl border border-rose-500/40 bg-rose-500/15 text-xs font-bold text-rose-200 hover:bg-rose-500/25 shrink-0'
+        : 'px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-900/80 text-xs font-bold text-cyan-300 hover:bg-slate-800 shrink-0';
+    }
+
+    function toggleAlarmMute() {
+      alarmMuted = !alarmMuted;
+      updateAlarmMuteBtn();
+      if (alarmMuted) stopRepeatingAlarm();
+    }
+
+    function toggleTestAlarm() {
+      const testBtn = document.getElementById('testAlarmBtn');
+      if (isTestingAlarm) {
+        stopRepeatingAlarm();
+        return;
+      }
+      if (alarmMuted) {
+        showToast('المنبه مكتوم حالياً. فعّل المنبه أولاً لتجربة الصوت.');
+        return;
+      }
+      ensureAlarmAudioContext();
+      isTestingAlarm = true;
+      if (testBtn) testBtn.textContent = 'إيقاف التجربة';
+      triggerAlarmBurst();
+      alarmRepeatInterval = setInterval(triggerAlarmBurst, 1150);
+    }
+
+    function showTimerCompletionOverlay(completedMinutes) {
+      const overlay = document.getElementById('timerDoneOverlay');
+      const durationText = document.getElementById('timerDoneDurationText');
+      if (durationText) {
+        durationText.textContent = `أتممت جلسة تركيز مدتها ${completedMinutes} دقيقة بنجاح.`;
+      }
+      if (overlay) {
+        overlay.classList.add('is-open');
+      }
+    }
+
+    function stopAlarmAndClose() {
+      stopRepeatingAlarm();
+      const overlay = document.getElementById('timerDoneOverlay');
+      if (overlay) overlay.classList.remove('is-open');
+    }
+
+    function startNewSessionFromOverlay() {
+      stopAlarmAndClose();
+      resetTimer();
+      navigateTo('focus');
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timerDisplay');
+      const ring = document.getElementById('timerRing');
+      const statFocus = document.getElementById('statFocusMinutes');
+      if (display) display.textContent = formatClock(timerRemainingSeconds);
+      if (ring) {
+        const progress = timerTotalSeconds > 0 ? timerRemainingSeconds / timerTotalSeconds : 1;
+        ring.style.strokeDashoffset = String(CIRCLE_LEN * (1 - progress));
+      }
+      if (statFocus) statFocus.textContent = String(accumulatedFocusMinutes);
+    }
+
+    function setTimerPreset(minutes) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerTotalSeconds = minutes * 60;
+      timerRemainingSeconds = timerTotalSeconds;
+      const btn = document.getElementById('timerToggleBtn');
+      const label = document.getElementById('timerStateLabel');
+      if (btn) btn.textContent = 'بدء';
+      if (label) label.textContent = 'جاهز للبدء';
+      updateTimerUI();
+    }
+
+    function applyCustomMinutes() {
+      const val = Number(document.getElementById('customMinutesInput')?.value);
+      if (!val || val < 1 || val > 240) {
+        showToast('أدخل مدة بين 1 و 240 دقيقة.');
+        return;
+      }
+      setTimerPreset(val);
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      const label = document.getElementById('timerStateLabel');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        if (btn) btn.textContent = 'استئناف';
+        if (label) label.textContent = 'متوقف مؤقتاً';
+        return;
+      }
+
+      ensureAlarmAudioContext();
+      stopRepeatingAlarm();
+
+      if (btn) btn.textContent = 'إيقاف مؤقت';
+      if (label) label.textContent = 'جاري التركيز...';
+
+      timerInterval = setInterval(() => {
+        timerRemainingSeconds -= 1;
+        updateTimerUI();
+        if (timerRemainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          const completedMinutes = Math.max(1, Math.round(timerTotalSeconds / 60));
+          accumulatedFocusMinutes += completedMinutes;
+          try {
+            localStorage.setItem(STORAGE_FOCUS_MINS, String(accumulatedFocusMinutes));
+          } catch (e) {}
+          if (btn) btn.textContent = 'بدء';
+          if (label) label.textContent = 'اكتملت الجلسة!';
+          updateTimerUI();
+          startRepeatingAlarm();
+          showTimerCompletionOverlay(completedMinutes);
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      stopRepeatingAlarm();
+      setTimerPreset(Math.max(1, Math.round(timerTotalSeconds / 60)) || 25);
+    }
+
+    // ==================== TASKS MODULE ====================
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_TASKS);
+        tasks = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(tasks)) tasks = [];
+      } catch (e) {
+        tasks = [];
+      }
+    }
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_TASKS, JSON.stringify(tasks));
+      } catch (e) {}
+    }
+
+    function setTaskFilter(filter) {
+      taskFilter = filter;
+      renderTasks();
+    }
+
+    function toggleTask(id) {
+      const target = tasks.find((t) => String(t.id) === String(id));
+      if (!target) return;
+      target.done = !target.done;
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter((t) => String(t.id) !== String(id));
+      saveTasks();
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('tasksList');
+      const statTasks = document.getElementById('statTasks');
+      const doneCount = tasks.filter((t) => t.done).length;
+      if (statTasks) statTasks.textContent = `${doneCount}/${tasks.length}`;
+      if (!list) return;
+
+      const filtered = tasks.filter((t) => {
+        if (taskFilter === 'active') return !t.done;
+        if (taskFilter === 'done') return t.done;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<li class="text-center text-xs sm:text-sm text-slate-400 py-6 border border-dashed border-slate-700/80 rounded-2xl">لا توجد مهام في هذا القسم حالياً.</li>`;
+        return;
+      }
+
+      const priorityColor = (p) => {
+        if (p === 'عالية') return 'bg-rose-500/20 text-rose-300 border-rose-500/35';
+        if (p === 'هادئة') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35';
+        return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/35';
+      };
+
+      list.innerHTML = filtered.map((t) => `
+        <li class="flex items-center justify-between gap-3 rounded-2xl border border-slate-700/70 bg-slate-950/60 px-4 py-3">
+          <label class="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="w-4 h-4 accent-cyan-400 shrink-0" />
+            <span class="text-sm truncate ${t.done ? 'line-through text-slate-500' : 'text-slate-100'}">${t.title}</span>
+          </label>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full border ${priorityColor(t.priority)}">${t.priority || 'متوسطة'}</span>
+            <button type="button" onclick="deleteTask('${t.id}')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-rose-500/25 hover:text-rose-200 transition">حذف</button>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    // ==================== SPOTIFY MODULE ====================
+    function loadSpotifyPreset(playlistId) {
+      const frame = document.getElementById('spotifyFrame');
+      if (frame) {
+        frame.src = `https://open.spotify.com/embed/playlist/${playlistId}?utm_source=generator&theme=0`;
+      }
+      showToast('تم تحديث قائمة تشغيل Spotify.');
+    }
+
+    function applyCustomSpotify() {
+      const raw = (document.getElementById('spotifyUrlInput')?.value || '').trim();
+      const match = raw.match(/open\.spotify\.com\/(playlist|album|track|episode)\/([a-zA-Z0-9]+)/);
+      if (!match) {
+        showToast('أدخل رابط Spotify صالح (playlist / album / track).');
+        return;
+      }
+      const frame = document.getElementById('spotifyFrame');
+      if (frame) {
+        frame.src = `https://open.spotify.com/embed/${match[1]}/${match[2]}?utm_source=generator&theme=0`;
+      }
+      showToast('تم تحميل رابط Spotify بنجاح.');
+    }
+
+    // ==================== VIDEO-INSPIRED INTRO CONTROLLER ====================
+    let introTimers = [];
+
+    function clearIntroTimers() {
+      introTimers.forEach((t) => clearTimeout(t));
+      introTimers = [];
+    }
+
+    function setIntroToggleLabel(text, caption) {
+      const labelEl = document.getElementById('introToggleText');
+      const capEl = document.getElementById('introCaptionText');
+      if (labelEl) labelEl.textContent = text;
+      if (capEl && caption) capEl.textContent = caption;
+    }
+
+    function triggerIntroSequenceOnClick() {
+      const intro = document.getElementById('md-intro');
+      if (!intro || intro.classList.contains('phase-wave')) return;
+      clearIntroTimers();
+      intro.classList.add('phase-on');
+      setIntroToggleLabel('On', 'يلا بينا على الوضع الليلي!');
+      introTimers.push(setTimeout(() => {
+        intro.classList.add('phase-wave');
+      }, 600));
+      introTimers.push(setTimeout(() => {
+        dismissIntro(false);
+      }, 1800));
+    }
+
+    function dismissIntro(immediate = false) {
+      try {
+        clearIntroTimers();
+        const intro = document.getElementById('md-intro');
+        if (!intro) return;
+
+        if (immediate) {
+          intro.classList.add('is-hiding', 'is-gone');
+          intro.style.opacity = '0';
+          intro.style.visibility = 'hidden';
+          intro.style.pointerEvents = 'none';
+          intro.style.display = 'none';
+          return;
+        }
+
+        intro.classList.add('is-hiding');
+        intro.style.pointerEvents = 'none';
+        introTimers.push(setTimeout(() => {
+          intro.classList.add('is-gone');
+          intro.style.opacity = '0';
+          intro.style.visibility = 'hidden';
+          intro.style.pointerEvents = 'none';
+          intro.style.display = 'none';
+        }, 620));
+      } catch (e) {
+        const intro = document.getElementById('md-intro');
+        if (intro) intro.style.display = 'none';
+      }
+    }
+
+    function scheduleIntroAutoDismiss() {
+      try {
+        clearIntroTimers();
+        const intro = document.getElementById('md-intro');
+        if (!intro) return;
+
+        intro.classList.remove('phase-toggle', 'phase-on', 'phase-wave', 'is-hiding', 'is-gone');
+        setIntroToggleLabel('Off', 'جاهز تدخل عالم سكينة؟');
+
+        introTimers.push(setTimeout(() => {
+          intro.classList.add('phase-toggle');
+        }, 350));
+
+        introTimers.push(setTimeout(() => {
+          intro.classList.add('phase-on');
+          setIntroToggleLabel('On', 'يلا بينا على الوضع الليلي!');
+        }, 1200));
+
+        introTimers.push(setTimeout(() => {
+          intro.classList.add('phase-wave');
+        }, 2000));
+
+        introTimers.push(setTimeout(() => {
+          dismissIntro(false);
+        }, 3350));
+      } catch (e) {
+        dismissIntro(true);
+      }
+    }
+
+    function replayIntro() {
+      try {
+        clearIntroTimers();
+        const intro = document.getElementById('md-intro');
+        if (!intro) return;
+
+        intro.style.display = 'flex';
+        intro.style.opacity = '1';
+        intro.style.visibility = 'visible';
+        intro.style.pointerEvents = 'auto';
+
+        scheduleIntroAutoDismiss();
+      } catch (e) {
+        dismissIntro(true);
+      }
+    }
+
+    // ==================== BOOTSTRAP ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        scheduleIntroAutoDismiss();
+      } catch (e) {
+        dismissIntro(true);
+      }
+
+      try {
+        applyTheme(localStorage.getItem(STORAGE_THEME) || 'dark');
+      } catch (e) {}
+
+      document.getElementById('surahSearchInput')?.addEventListener('input', renderSurahsList);
+
+      document.getElementById('taskForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('taskInput');
+        const prio = document.getElementById('taskPriority');
+        const title = (input?.value || '').trim();
+        if (!title) return;
+        tasks.unshift({
+          id: String(Date.now()),
+          title,
+          priority: prio?.value || 'متوسطة',
+          done: false
+        });
+        input.value = '';
+        saveTasks();
+        renderTasks();
+      });
+
+      loadTasks();
+      renderTasks();
+      updateTimerUI();
+      renderReciters();
+      wireQuranAudioEvents();
+      fetchAllSurahs();
+    });
+  </script>
+</body>
+</html>
